@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fffafa">
+  <meta name="description" content="A shared countdown, chat room and music space.">
+  <title>Countdown — Shared Space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style2.css">
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script defer src="https://www.youtube.com/iframe_api"></script>
+  <script defer src="script2.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#main-content" aria-label="Countdown home"><span class="brand-mark">C</span><span>countdown<span class="brand-dot">.</span></span></a>
+    <div class="topbar-actions">
+      <span class="live-indicator"><span></span> YOUR SHARED SPACE</span>
+      <button id="theme-toggle-btn" class="theme-toggle" type="button" aria-label="Switch theme">☀️ Day</button>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="eyebrow"><span class="eyebrow-line"></span> THE NEXT CHAPTER STARTS IN</div>
+      <h1 id="hero-title" class="year-display"><span id="glitch" data-text="2026">2026</span></h1>
+      <p class="hero-copy">Make the moments count. <span>Make them together.</span></p>
+      <div class="countdown-grid" id="countdown" aria-label="Countdown to the new year" aria-live="off">
+        <div class="time-card"><strong id="days">0</strong><span>DAYS</span></div>
+        <div class="time-card"><strong id="hours">00</strong><span>HOURS</span></div>
+        <div class="time-card"><strong id="minutes">00</strong><span>MINUTES</span></div>
+        <div class="time-card"><strong id="seconds">00</strong><span>SECONDS</span></div>
+      </div>
+    </section>
+
+    <section id="login-screen" class="login-section" aria-labelledby="join-title">
+      <div class="login-card glass-card">
+        <div class="card-icon">✦</div>
+        <p class="section-kicker">YOUR PEOPLE. YOUR SPACE.</p>
+        <h2 id="join-title">Come on in.</h2>
+        <p class="muted-copy">Sign in with your account, then choose a room you're allowed to enter.</p>
+        <form id="login-form" class="stack-form">
+          <label for="loginUsername">Your display name</label>
+          <input id="loginUsername" name="username" type="text" placeholder="e.g. Alex" maxlength="24" autocomplete="nickname" required>
+          <label for="loginEmail">Email address</label>
+          <input id="loginEmail" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+          <label for="loginPassword">Your account password</label>
+          <input id="loginPassword" name="password" type="password" placeholder="Your personal password" autocomplete="current-password" minlength="6" required>
+          <label for="roomChoice">Choose your room</label>
+          <select id="roomChoice" name="room" required>
+            <option value="">Select a room</option>
+            <option value="friends">Friends</option>
+            <option value="family">Family</option>
+            <option value="others">Others</option>
+          </select>
+          <button class="primary-button" type="submit">Log in <span aria-hidden="true">↗</span></button>
+          <button id="register-btn" class="secondary-auth-button" type="button">Create a new account</button>
+          <p id="login-status" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="security-note">New accounts need the room owner to approve room access before they can join. Use a unique password for your account.</p>
+      </div>
+    </section>
+
+    <section id="app" class="workspace" hidden aria-label="Shared room">
+      <div class="workspace-heading">
+        <div><p class="section-kicker">YOU'RE IN</p><h2 id="room-title">Your room</h2></div>
+        <div class="workspace-actions"><span class="room-status"><span></span> Connected space</span><button id="leave-room-btn" class="ghost-button" type="button">Leave room</button></div>
+      </div>
+      <div class="bento-grid">
+        <section id="chat-container" class="chat-card glass-card" aria-label="Room chat">
+          <div id="chat-header" class="panel-heading"><div><span class="panel-icon">◉</span><div><h3>Room chat</h3><p>Say something good.</p></div></div><button id="clear-chat-btn" class="ghost-button" type="button" hidden>Clear chat</button></div>
+          <div id="messages" class="messages" role="log" aria-label="Chat messages" aria-live="polite" aria-relevant="additions"></div>
+          <form id="message-form" class="message-form"><label class="sr-only" for="messageInput">Write a message</label><input id="messageInput" type="text" maxlength="500" placeholder="Write a message…" autocomplete="off"><button class="send-button" type="submit" aria-label="Send message">↑</button></form>
+        </section>
+
+        <section class="music-card glass-card" aria-labelledby="music-title">
+          <div class="panel-heading"><div><span class="panel-icon">♫</span><div><h3 id="music-title">The aux is yours</h3><p>Listen along, wherever you are.</p></div></div></div>
+          <form id="song-form" class="music-form"><label class="sr-only" for="songUrl">YouTube, Spotify or direct audio link</label><input id="songUrl" type="url" placeholder="Paste a YouTube / Spotify / MP3 link" inputmode="url"><button class="primary-button" type="submit">Play track <span aria-hidden="true">▶</span></button></form>
+          <div class="player-controls"><button id="pause-song-btn" class="control-button" type="button">Ⅱ Pause</button><button id="resume-song-btn" class="control-button" type="button">▶ Resume</button></div>
+          <div id="player-container" class="player-container" aria-live="polite"><div class="player-empty"><span>♫</span><p>Your room soundtrack will appear here.</p></div></div>
+          <p class="music-footnote">Playback support depends on the source and its embed permissions.</p>
+        </section>
+
+        <section class="reaction-card glass-card" aria-labelledby="reaction-title">
+          <div class="panel-heading"><div><span class="panel-icon">✧</span><div><h3 id="reaction-title">Send a vibe</h3><p>No words needed.</p></div></div></div>
+          <div id="reactions" class="reaction-buttons" aria-label="Send a reaction">
+            <button type="button" data-emoji="🔥" aria-label="Send fire reaction">🔥</button>
+            <button type="button" data-emoji="❤️" aria-label="Send heart reaction">❤️</button>
+            <button type="button" data-emoji="🎉" aria-label="Send celebration reaction">🎉</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div id="reaction-layer" aria-hidden="true"></div>
+</body>
+</html>
